@@ -1,0 +1,10 @@
+{
+  "name": "Pehle Samjho",
+  "short_name": "Pehle Samjho",
+  "description": "Understand a maths question before solving it. Voice-first, in English, Hindi and Kannada.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fafbff",
+  "theme_color": "#1F3A8A",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

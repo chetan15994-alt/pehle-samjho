@@ -1,0 +1,15 @@
+{
+  "name": "pehle-samjho",
+  "version": "1.0.0",
+  "description": "Voice-first app that helps children aged 6-10 understand a maths word problem before solving it, in English, Hindi and Kannada.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "private": true
+}
