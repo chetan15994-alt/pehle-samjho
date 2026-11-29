@@ -197,3 +197,51 @@ test('normalisation handles nukta, digits and zero-width joiners', () => {
   assert.equal(normalize('ಕಬೀರ್‌ಗಿಂತ ೨'), 'ಕಬೀರ್ಗಿಂತ 2');
   assert.equal(normalize("Aren't"), 'arent');
 });
+
+// Round 2: how real speech engines and real children phrase things.
+const REALISTIC = [
+  // Chrome hi-IN writes Hinglish in Devanagari, numbers often as words
+  ['q1', 'अमन के पास रिया से तीन कम है तो अमन के पास कितने बलून है', 'understood'],
+  ['q1', 'रिया के पांच और अमन के तीन टोटल कितने', 'missed_trap'],
+  ['q4', 'तीन और चार जोड़ना है', 'missed_trap'],
+  ['q4', 'सारी थालियों के लड्डू गिनने हैं', 'understood'],
+  ['q8', 'बहन की उम्र कितनी है जो अर्जुन से दो साल छोटी है', 'understood'],
+  ['q9', 'ज़ोया के पास अली से दो ज़्यादा पेंसिल', 'missed_trap'],
+  ['q1', 'अमन के गुब्बारे पता करने हैं', 'understood'],
+  // Colloquial spoken Kannada
+  ['q1', 'ಅಮನ್ ಹತ್ರ ಎಷ್ಟು ಬಲೂನ್ ಇದೆ ರಿಯಾಗಿಂತ ಕಡಿಮೆ', 'understood'],
+  ['q5', 'ನೇಹಾ ಹತ್ರ ಈಗ ಎಷ್ಟು ಸ್ವೀಟ್ ಇದೆ', 'understood'],
+  ['q6', 'ಎಷ್ಟು ಮಕ್ಕಳು ಆಡ್ತಿದ್ದಾರೆ', 'understood'],
+  ['q6', 'ಎಷ್ಟು ಮಕ್ಕಳು ಆಡ್ತಿಲ್ಲ', 'wrong_target'],
+  ['q2', 'ಟೋಟಲ್ ಎಷ್ಟು ಗೋಲಿ', 'missed_trap'],
+  ['q9', 'ಜೋಯಾ ಹತ್ರ ಡಬಲ್ ಪೆನ್ಸಿಲ್, ಜೋಯಾ ಹತ್ರ ಎಷ್ಟು', 'understood'],
+  // English as Indian children say it
+  ['q6', "how many kids aren't playing", 'wrong_target'],
+  ['q7', 'how many are after Tina', 'understood'],
+  ['q10', 'how many feet are there', 'understood'],
+  ['q9', 'Zoya has two more than Ali', 'missed_trap'],
+  ['q12', 'nine are left because all the others ran away', 'understood'],
+  ['q12', 'nine sheep stayed so how many are left', 'understood'],
+  ['q3', 'Sita has more than Ravi', 'partial'],
+  ['q1', 'Aman has 3 fewer than Riya', 'partial'],
+];
+
+test('realistic speech-engine output and colloquial phrasing', () => {
+  for (const [id, said, expected] of REALISTIC) {
+    assert.equal(classifyBuiltIn(BY_ID[id], said).verdict, expected, `${id}: "${said}"`);
+  }
+});
+
+test('hostile or odd input never crashes the checker', () => {
+  const odd = ['<script>alert(1)</script>', '😀😀😀', '?!?!', "' OR 1=1 --", '\u0000‍', '9'.repeat(700), 'ಅ ಆ ಇ', 'क ख ग'];
+  for (const q of QUESTIONS) {
+    for (const s of odd) {
+      const r = classifyBuiltIn(q, s);
+      assert.ok(['unclear', 'partial', 'missed_trap', 'wrong_target', 'parrot', 'understood'].includes(r.verdict));
+      const out = respond(r, { question: q, lang: 'kn', name: '<b>x</b>', attempt: 2 });
+      assert.ok(typeof out.reply === 'string' && out.reply.length > 0);
+      assert.ok(!out.reply.includes('<b>'), 'name is cleaned');
+    }
+  }
+  assert.equal(classifyCustom('Ravi has 5 apples but Sita has 3. How many apples do they have in all?', 'how many apples in all').verdict, 'understood');
+});

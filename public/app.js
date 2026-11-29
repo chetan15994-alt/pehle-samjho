@@ -60,6 +60,7 @@
     $('introText').textContent = t('intro');
     $('privacyText').textContent = t('modePrivacy') + '. ' + t('modeHelp');
     $('micHint').textContent = t('speakHold');
+    $('mic').setAttribute('aria-label', t('speak'));
     buildLangGroup('homeLangGroup', 'homeLang', LANG_ORDER_HOME);
     buildLangGroup('qLangGroup', 'qLang', LANG_ORDER_Q);
     renderMode();
@@ -582,6 +583,7 @@
       $('nextBtn').textContent = last ? t('finish') : t('next');
       $('doneBox').hidden = false;
       $('skipBtn').hidden = true;
+      $('tries').textContent = '';
       $('micHint').textContent = '';
       renderDots();
       speakSequence([[data.reply, state.settings.homeLang]]);

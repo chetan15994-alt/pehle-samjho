@@ -119,7 +119,7 @@ function classifyBuiltIn(q, utteranceRaw) {
 // explanation against them. Less precise than the built-in bank, and the UI says so.
 
 const GENERIC_TRAPS = [
-  { trap: 'except', inQuestion: 'except', opposite: [] },
+  { trap: 'except', inQuestion: 'exceptStrict', opposite: [] },
   { trap: 'twice', inQuestion: 'twice', opposite: ['twoMore', 'add'] },
   { trap: 'each', inQuestion: 'each', opposite: ['add'] },
   { trap: 'fewer', inQuestion: 'fewer', opposite: ['more', 'total', 'add'] },
@@ -181,7 +181,7 @@ function classifyCustom(questionText, utteranceRaw) {
     const inQ = findConcept(qPadded, rule.inQuestion);
     if (!inQ) continue;
     if (!found) found = { rule, trapWord: inQ.word };
-    if (findConcept(padded, rule.inQuestion)) continue;
+    if (findConcept(padded, rule.inQuestion) || (rule.trap === 'except' && findConcept(padded, 'except'))) continue;
     if (rule.trap === 'except') {
       const ran = findConcept(padded, 'ranAway');
       if (ran && !findConcept(padded, 'stay') && !findConcept(padded, 'not')) {

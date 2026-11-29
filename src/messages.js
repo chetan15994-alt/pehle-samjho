@@ -146,7 +146,7 @@ const REPORT = {
   headline: L(
     'Today {name} understood {understood} of {total} questions on their own, {first} on the first try.',
     '{name} ने आज {total} में से {understood} सवाल ख़ुद समझे, {first} पहली बार में।',
-    'ಇಂದು {name}ಗೆ {total} ಪ್ರಶ್ನೆಗಳಲ್ಲಿ {understood} ಪ್ರಶ್ನೆಗಳು ಸ್ವತಃ ಅರ್ಥವಾದವು, {first} ಮೊದಲ ಪ್ರಯತ್ನದಲ್ಲೇ.'
+    '{name}: ಇಂದು {total} ಪ್ರಶ್ನೆಗಳಲ್ಲಿ {understood} ಸ್ವತಃ ಅರ್ಥವಾದವು, {first} ಮೊದಲ ಪ್ರಯತ್ನದಲ್ಲೇ.'
   ),
   weak: L('Still tricky: {list}.', 'अभी थोड़े मुश्किल: {list}।', 'ಇನ್ನೂ ಸ್ವಲ್ಪ ಕಷ್ಟ: {list}.'),
   tip: L('Tip for today: {tip}', 'आज का सुझाव: {tip}', 'ಇಂದಿನ ಸಲಹೆ: {tip}'),

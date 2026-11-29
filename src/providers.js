@@ -102,7 +102,7 @@ async function callLlm(system, user) {
         model: env('ANTHROPIC_MODEL') || 'claude-haiku-5-5', max_tokens: 400, system,
         messages: [{ role: 'user', content: user }],
       }),
-    }, 15000);
+    }, 8000);
     if (!res.ok) throw new Error('Anthropic ' + res.status);
     const data = await res.json();
     return (data.content || []).map((c) => c.text || '').join('');
@@ -116,7 +116,7 @@ async function callLlm(system, user) {
         response_format: { type: 'json_object' },
         messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
       }),
-    }, 15000);
+    }, 8000);
     if (!res.ok) throw new Error('OpenAI ' + res.status);
     const data = await res.json();
     return data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : '';
@@ -132,7 +132,7 @@ async function callLlm(system, user) {
         contents: [{ role: 'user', parts: [{ text: user }] }],
         generationConfig: { responseMimeType: 'application/json' },
       }),
-    }, 15000);
+    }, 8000);
   if (!res.ok) throw new Error('Gemini ' + res.status);
   const data = await res.json();
   const parts = data.candidates && data.candidates[0] && data.candidates[0].content ? data.candidates[0].content.parts : [];

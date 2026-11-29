@@ -10,7 +10,9 @@ const { compileEntry, matchEntry } = require('./text');
 
 const RAW = {
   howMany: [
-    'how many', 'how much', 'number of', 'count', 'find',
+    'how many', 'how much', 'number of', 'count', 'find', 'work out', 'figure out',
+    'pata kar*', 'pata lag*', 'nikal*', 'ginn*', 'gin', 'ginti',
+    'पता कर', 'पता लग', 'निकाल', 'गिन', 'ಕಂಡುಹಿಡಿ', 'ಎಣಿಸ', 'kandu*', 'enis*',
     'kitne', 'kitna', 'kitni', 'kitane', 'kitany', 'ketne', 'kitte', 'kittne',
     'कितन',
     'ಎಷ್ಟು', 'ಎಷ್ಟಿ', 'ಎಷ್ಟ್', 'eshtu', 'estu', 'yeshtu', 'yestu', 'eshti*', 'eshtidhe',
@@ -129,11 +131,12 @@ const RAW = {
   red: ['red', 'laal', 'lal', 'लाल', 'ಕೆಂಪು', 'kempu'],
   blue: ['blue', 'neela', 'neeli', 'nila', 'नीली', 'नीला', 'नीले', 'ನೀಲಿ'],
   except: [
-    'except', 'but', 'other than', 'apart from', 'besides',
+    'except', 'but', 'other than', 'apart from', 'besides', 'others', 'the rest', 'all the other',
     'alawa', 'alava', 'chhodkar', 'chodkar', 'chhod ke', 'chod ke', 'chhod kar', 'chod kar',
-    'अलावा', 'छोडकर', 'छोड के', 'छोड कर',
+    'अलावा', 'छोडकर', 'छोड के', 'छोड कर', 'बाकी सब', 'baaki sab', 'baki sab',
     'ಬಿಟ್ಟು', 'ಹೊರತು', 'bittu',
   ],
+  exceptStrict: ['all but', 'except', 'other than', 'apart from', 'अलावा', 'छोडकर', 'छोड के', 'छोड कर', 'ಬಿಟ್ಟು', 'ಹೊರತು'],
   ranAway: [
     'ran', 'run', 'ran away', 'runs away', 'run away', 'fled',
     'bhaag', 'bhag', 'bhaagi', 'bhage', 'bhaage', 'bhaagin',

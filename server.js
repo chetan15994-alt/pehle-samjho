@@ -121,8 +121,13 @@ async function handleStt(req, res, url) {
   const buf = await readBody(req, 4 * 1024 * 1024);
   if (buf.length < 500) return send(res, 400, { error: 'Audio too short' });
   const lang = pickLang(url.searchParams.get('lang'));
-  const transcript = await providers.sarvamStt(buf, String(req.headers['content-type'] || 'audio/webm'), lang);
-  return send(res, 200, { transcript });
+  try {
+    const transcript = await providers.sarvamStt(buf, String(req.headers['content-type'] || 'audio/webm'), lang);
+    return send(res, 200, { transcript });
+  } catch (err) {
+    console.warn('[voice] speech-to-text unavailable:', err.message);
+    return send(res, 502, { error: 'voice service unavailable' });
+  }
 }
 
 async function handleTts(req, res) {
@@ -132,8 +137,12 @@ async function handleTts(req, res) {
   const body = await readJson(req);
   const text = typeof body.text === 'string' ? body.text.trim() : '';
   if (!text) return send(res, 400, { error: 'No text' });
-  const out = await providers.sarvamTts(text, pickLang(body.lang));
-  return send(res, 200, out);
+  try {
+    return send(res, 200, await providers.sarvamTts(text, pickLang(body.lang)));
+  } catch (err) {
+    console.warn('[voice] text-to-speech unavailable:', err.message);
+    return send(res, 502, { error: 'voice service unavailable' });
+  }
 }
 
 async function route(req, res) {

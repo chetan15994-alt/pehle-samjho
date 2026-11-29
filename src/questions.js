@@ -25,7 +25,7 @@ const QUESTIONS = [
       { type: 'missed_trap', all: ['c:total|c:add|c:more'], none: ['c:fewer'], hint: 'trap' },
       { type: 'wrong_target', all: ['e:riya', 'c:howMany'], none: ['e:aman'], hint: 'target' },
     ],
-    understood: [{ all: ['e:aman', 'c:howMany|c:fewer'], none: ['c:total|c:add'] }],
+    understood: [{ all: ['e:aman', 'c:howMany'], none: ['c:total|c:add'] }],
     trapConcept: 'c:fewer',
     hints: {
       trap: L(
@@ -71,7 +71,7 @@ const QUESTIONS = [
       { type: 'missed_trap', all: ['c:fewer'], none: ['c:more'], hint: 'trap' },
       { type: 'wrong_target', all: ['e:kabir', 'c:howMany'], none: ['e:meera'], hint: 'target' },
     ],
-    understood: [{ all: ['e:meera', 'c:howMany|c:more'], none: ['c:total|c:add|c:fewer'] }],
+    understood: [{ all: ['e:meera', 'c:howMany'], none: ['c:total|c:add|c:fewer'] }],
     trapConcept: 'c:more',
     hints: {
       trap: L(
@@ -116,7 +116,7 @@ const QUESTIONS = [
       { type: 'missed_trap', all: ['c:total|c:add'], none: ['c:more|c:difference|c:fewer'], hint: 'trap' },
       { type: 'wrong_target', all: ['e:sita|e:ravi', 'c:howMany'], none: ['c:more|c:difference|c:fewer'], hint: 'target' },
     ],
-    understood: [{ all: ['c:more|c:difference|c:fewer', 'e:sita|e:ravi|c:howMany'], none: ['c:total|c:add'] }],
+    understood: [{ all: ['c:more|c:difference|c:fewer', 'c:howMany'], none: ['c:total|c:add'] }],
     trapConcept: 'c:more|c:difference',
     hints: {
       trap: L(
@@ -389,7 +389,7 @@ const QUESTIONS = [
       { type: 'missed_trap', all: ['c:total|c:add'], none: ['c:twice'], hint: 'trap' },
       { type: 'wrong_target', all: ['e:ali', 'c:howMany'], none: ['e:zoya'], hint: 'target' },
     ],
-    understood: [{ all: ['e:zoya', 'c:howMany|c:twice'], none: ['c:twoMore|c:total|c:add'] }],
+    understood: [{ all: ['e:zoya', 'c:howMany'], none: ['c:twoMore|c:total|c:add'] }],
     trapConcept: 'c:twice',
     hints: {
       trap: L(
