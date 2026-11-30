@@ -1,39 +1,50 @@
 # Pehle Samjho (पहले समझो): understand first, then solve
 
-A voice-first helper for children aged 6 to 10. Before solving a maths word problem, the child **says in their own words what the question is asking**. The app listens, finds the exact place where the child misread the question, and replies with one small spoken hint. **It never gives the answer.**
+**Pehle Samjho is a voice-first app where an Indian child aged 6–10 says, in Hindi, Kannada or English, what a maths question is asking; the app catches the exact word they misread and asks one guiding question, and never gives the answer.**
 
-It works in **English, Hindi and Kannada**, including mixed speech ("Riya ke 5 aur Aman ke 3, total kitne"). The question can be in one language and the child can answer in another.
+> **हिंदी:** पहले समझो एक वॉइस-फ़र्स्ट ऐप है जहाँ 6–10 साल के बच्चे हिंदी, कन्नड़ या अंग्रेज़ी में अपने शब्दों में बताते हैं कि गणित का सवाल क्या पूछ रहा है — ऐप ग़लत पढ़ा गया शब्द पकड़कर सही दिशा दिखाता है, पर कभी जवाब नहीं बताता।
+>
+> **ಕನ್ನಡ:** ಪೆಹಲೆ ಸಮಝೋ (ಮೊದಲು ಅರ್ಥಮಾಡಿಕೋ) 6–10 ವರ್ಷದ ಮಕ್ಕಳಿಗಾಗಿ ಧ್ವನಿ-ಮೊದಲ ಆ್ಯಪ್ ಆಗಿದ್ದು, ಮಗು ಪ್ರಶ್ನೆ ಏನು ಕೇಳುತ್ತಿದೆ ಎಂದು ಕನ್ನಡ, ಹಿಂದಿ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಹೇಳಿದಾಗ, ತಪ್ಪಾಗಿ ಓದಿದ ಪದವನ್ನು ಹಿಡಿದು ಒಂದು ಮಾರ್ಗದರ್ಶಿ ಪ್ರಶ್ನೆ ಕೇಳುತ್ತದೆ — ಆದರೆ ಎಂದಿಗೂ ಉತ್ತರ ಹೇಳುವುದಿಲ್ಲ.
 
 > Built for *India Runs on Voice* (Scaler × Wispr Flow), Education theme.
 
 ---
 
-## Run it (one command, no keys needed)
+## For evaluators (60-second check)
 
-```bash
-docker compose up --build
-```
+1. **Start with one command (zero `.env`, zero API keys needed):**
+   ```bash
+   docker compose up --build
+   ```
+   *(If port `3000` is already in use on your machine, change `"3000:3000"` in `docker-compose.yml` to `"3001:3000"`.)*
+   Or without Docker (Node 20+): `node server.js`
+2. **Instant zero-click demo (no microphone required):**
+   Open **http://localhost:3000/?demo=1** (also `?demo=hi`, `?demo=kn`, `?demo=en`). It auto-plays a simulated child misread → hint quoting the misread word → understood → next flow in under 20 seconds.
+3. **Interactive voice check (Chrome or Edge):**
+   Open **http://localhost:3000**, pick **Hindi** (or **Kannada**) as home language and **English** as question language, tap the yellow mic button, and say *"Riya ke 5 aur Aman ke 3, total kitne"* → the app quotes **`total`** and asks a guiding question without revealing the answer.
+4. **Verify via `curl`:**
+   ```bash
+   curl -s http://localhost:3000/api/health
+   # → {"ok":true,"version":"1.0.0"}
 
-Open **http://localhost:3000** in **Chrome or Edge** (these browsers have built-in speech recognition) and allow the microphone.
+   curl -s http://localhost:3000/api/selftest
+   # → {"ok":true,"questions":12,"languages":["en","hi","kn"],"samples":"108/108","passed":108,"total":108,...}
 
-- No `.env` file and no API keys are needed. The app starts and the full flow works.
-- No microphone, or testing in a noisy room? Open **"No microphone? Try a sample answer"** under any question to send a sample child answer (a misread, a parroted one and a correct one), or type what the child said.
+   curl -s http://localhost:3000/api/check -H 'content-type: application/json' \
+     -d '{"questionId":"q1","utterance":"Riya ke 5 aur Aman ke 3, total kitne","lang":"hi","attempt":1}'
+   # → {"verdict":"missed_trap","heard":"total","trapMentioned":false,"done":false,"giveUp":false,"showPicture":false,"countsAsAttempt":true,"reply":"तुमने 'total' बोला। पर सवाल में लिखा है 'रिया से 3 कम'। अमन के पास ज़्यादा हैं या कम?","source":"built-in"}
+   ```
+5. **Benchmark & tests:** **27 / 27** automated tests pass (`npm test`), **108 / 108** built-in sample checks pass (`/api/selftest`), median check < 1 ms, zero external runtime dependencies.
+6. **Supporting docs & bonus APK:**
+   - Rubric-to-evidence map: [docs/EVALUATION.md](docs/EVALUATION.md)
+   - Built-by-voice workflow (Wispr Flow): [docs/BUILT_BY_VOICE.md](docs/BUILT_BY_VOICE.md)
+   - Bonus offline Android APK (native `SpeechRecognizer` + `TextToSpeech`): [GitHub Releases (`v1.0-round2`)](https://github.com/chetan15994-alt/pehle-samjho/releases/tag/v1.0-round2) · Source in [android/](android/)
 
-Without Docker: `node server.js` (Node 20 or later, no `npm install` needed).
-
-## Try this in 60 seconds
-
-1. Pick **Hindi** as the child's home language and **English** as the question language. Tap **Start practice**.
-2. The app reads the question aloud, then asks: *"अपने शब्दों में बताओ, सवाल क्या पूछ रहा है?"*
-3. Tap the yellow button and say a typical misreading: **"Riya ke 5 aur Aman ke 3, total kitne"**.
-   The app quotes back the word it caught (*total*) and asks: *"अमन के पास ज़्यादा हैं या कम?"*
-4. Say it right: **"Aman ke paas Riya se 3 kam hain, Aman ke kitne"**. The app says *शाबाश… अब हल करो!*
-5. Finish the session to see the **parent report** (read aloud, shareable on WhatsApp) and the progress chart.
-6. Try **Grown-up challenge** yourself. Most adults misread it.
+---
 
 ## The problem
 
-Indian children often fail word problems because they misread the question, not because they can't calculate. They grab the numbers and add, and they miss small words like *fewer, each, not, twice, all but*. In India's 2024 national survey (PARAKH Rashtriya Sarvekshan), the average maths score falls from 60% in Class 3 to 37% in Class 9, and multi-step reasoning is where scores collapse. Research with 6-year-olds shows that adding help with the language of the question significantly improves word-problem results (Fuchs et al., 2021).
+Indian children often fail word problems because they misread the question, not because they can't calculate. They grab the numbers and add, and they miss small words like *fewer, each, not, twice, all but*. In India's 2024 national survey (PARAKH Rashtriya Sarvekshan), the average maths score falls from 60% in Class 3 to 37% in Class 9, and multi-step reasoning is where scores collapse. Research with 6-year-olds shows that adding help with the language of the question significantly improves word-problem results (Fuchs et al., 2021), while AI tutors that hand out answers hurt learning once removed (Bastani et al., PNAS 2025).
 
 At home the usual fix is "phir se padho" (read it again). The child rereads the same sentence without understanding it.
 
@@ -59,20 +70,18 @@ At home the usual fix is "phir se padho" (read it again). The child rereads the 
 
 There are 12 original questions covering 12 trap types: *fewer than, more than, how many more, each, gave away / left, not, behind, younger, twice, what to count, extra information, all but*.
 
-## How it works
+## Architecture
 
-```
-Browser (Chrome/Edge)                      Node server (no dependencies)
-───────────────────────                    ─────────────────────────────
-Speech recognition (hi-IN/kn-IN/en-IN) ──► POST /api/check
-  or recorded audio ──► /api/stt (Sarvam)    1. normalise text (Latin, Devanagari, Kannada;
-Speech output (browser voices)                  nukta, digits, zero-width joiners)
-  or /api/tts (Sarvam)                       2. parrot check (did the child just read it back?)
-                                             3. question-specific rules over a concept lexicon
-                                                (fewer / kam / कम / ಕಡಿಮೆ …)
-                                             4. optional AI second opinion for unusual answers
-                                             5. guardrail: no reply may contain the answer
-                                           POST /api/report  → parent report in 3 languages
+```mermaid
+flowchart LR
+  U["Child speaks (EN / HI / KN / Hinglish)"] --> B["Browser Web Speech (default)\nor Sarvam STT / Android Native STT"]
+  B --> API["POST /api/check (Node.js, zero deps)"]
+  API --> N["1. Cross-script normaliser\n(nukta, Indic digits, ZWJ)"]
+  N --> P["2. Parrot detector"]
+  P --> R["3. Concept lexicon + trap rules\n(and subject check for homework)"]
+  R --> AI["4. Optional LLM second opinion\n(8s timeout + fallback)"]
+  AI --> G["5. Number-leak guardrail\n(blocks answer numbers)"]
+  G --> OUT["Spoken guiding hint + picture on try 3"]
 ```
 
 **Keyless by design.** With no keys set, the browser does speech in and out and the built-in rule checker decides. Every decision is a transparent rule, so a parent (or a judge) can see why the app said what it said.
@@ -105,6 +114,8 @@ src/messages.js      what the app says, parent tips, report builder
 src/providers.js     optional Sarvam + AI, with timeouts, fallbacks and the guardrail
 public/              the web app (plain HTML, CSS and JavaScript, no build step)
 test/                engine and API tests: `npm test`
+docs/                evaluator evidence map & Wispr Flow build-by-voice log
+android/             bonus offline Android APK wrapper (native SpeechRecognizer + TTS)
 ```
 
 ## Tests
@@ -113,12 +124,12 @@ test/                engine and API tests: `npm test`
 npm test
 ```
 
-There are 25 tests. They check every sample answer in all three languages (misread, understood and parroting), romanised Hinglish as speech engines write it, answers that cross languages, the hint ladder, that no reply reveals an answer, the AI guardrail, the homework checker, bad input, oversized requests, path traversal, and that the app runs with no keys.
+There are 27 tests. They check every sample answer in all three languages (108/108 via `/api/selftest`: misread, understood and parroting), romanised Hinglish as speech engines write it, answers that cross languages, the hint ladder, that no reply reveals an answer, the AI guardrail, the homework checker (including wrong-person detection), bad input, oversized requests, path traversal, and that the app runs with no keys.
 
 ## Honest limits
 
 - The built-in checker fully understands the 12 built-in questions. Homework questions get a simpler check unless an AI key is set.
-- Browser speech recognition works in Chrome and Edge (and Safari on some devices), not Firefox. The sample-answer buttons let anyone test the flow without a microphone.
+- Browser speech recognition works in Chrome and Edge (and Safari on some devices), not Firefox. The auto-demo (`/?demo=1`) and sample-answer buttons let anyone test the flow without a microphone.
 - Recognition is weaker on young children's voices. Answers are kept short, "couldn't hear" doesn't count as a try, and the live transcript shows the child what was heard.
 - Kannada text-to-speech needs a Kannada voice on the device (or a Sarvam key). Without one, the text is shown on screen.
 

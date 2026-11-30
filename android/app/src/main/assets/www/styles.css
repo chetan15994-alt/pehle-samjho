@@ -149,6 +149,11 @@ main { max-width: 600px; margin: 0 auto; padding: 0 1.1rem 2rem; }
 .dots li.miss { background: var(--margin); }
 .tries { font-size: .88rem; color: var(--ink-2); font-weight: 700; }
 .judge-intro { margin: 0 0 .8rem; font-weight: 700; color: var(--navy); }
+.demo-banner {
+  margin: 0 0 .7rem; padding: .45rem .8rem; border-radius: var(--radius-s);
+  background: #fff6da; border: 1px solid var(--crayon-deep); color: var(--ink);
+  font-size: .88rem; font-weight: 700; text-align: center;
+}
 
 .page {
   position: relative;

@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Pehle Samjho: understand first, then solve</title>
   <meta name="description" content="A voice-first helper for children aged 6 to 10: say what a maths question is asking before solving it. English, Hindi and Kannada.">
+  <meta property="og:title" content="Pehle Samjho: understand first, then solve">
+  <meta property="og:description" content="Pehle Samjho is a voice-first app where an Indian child aged 6-10 says, in Hindi, Kannada or English, what a maths question is asking; the app catches the exact word they misread and asks one guiding question, and never gives the answer.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="/og.png">
   <meta name="theme-color" content="#1F3A8A">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -18,61 +22,64 @@
       <span class="brand-name">Pehle Samjho</span>
     </button>
     <button class="mode" id="modeBtn" type="button" aria-expanded="false" aria-controls="modeHelp">
-      <span id="modeVoice"></span>
-      <span id="modeCheck"></span>
+      <span id="modeVoice">Voice: this browser</span>
+      <span id="modeCheck">Checker: built-in rules</span>
     </button>
   </header>
-  <p class="mode-help" id="modeHelp" hidden></p>
+  <p class="mode-help" id="modeHelp" hidden>Runs with no API keys. Add a Sarvam key for better Indian-language voice, or an AI key for homework questions. Progress stays on this device.</p>
 
   <main id="main">
+    <noscript>
+      <p class="alert">Pehle Samjho is a voice-first app where an Indian child aged 6-10 says, in Hindi, Kannada or English, what a maths question is asking in their own words. Enable JavaScript in Chrome or Edge to use speech recognition, or test the rule engine via <code>POST /api/check</code>.</p>
+    </noscript>
     <!-- Setup -->
     <section class="screen" id="screenSetup" aria-labelledby="setupHead">
       <div class="hero">
         <h1 class="hero-title" id="setupHead">
           <span class="hero-line" lang="hi">पहले समझो</span>
-          <span class="hero-line hero-line-2" id="taglineText"></span>
+          <span class="hero-line hero-line-2" id="taglineText">Understand first, then solve.</span>
         </h1>
-        <p class="hero-intro" id="introText"></p>
+        <p class="hero-intro" id="introText">Your child hears a maths question, says in their own words what it is asking, and gets one small hint at a time. The app never gives the answer.</p>
       </div>
 
       <p class="alert" id="setupAlert" role="alert" hidden></p>
       <form class="setup" id="setupForm" novalidate>
-        <h2 class="setup-title" data-i18n="setupTitle"></h2>
+        <h2 class="setup-title" data-i18n="setupTitle">Before we start (for parents)</h2>
         <label class="field">
-          <span data-i18n="childName"></span>
-          <input id="childName" name="childName" type="text" maxlength="30" autocomplete="off" data-i18n-ph="childNamePh">
+          <span data-i18n="childName">Child's name</span>
+          <input id="childName" name="childName" type="text" maxlength="30" autocomplete="off" placeholder="e.g. Kabir" data-i18n-ph="childNamePh">
         </label>
         <fieldset class="field">
-          <legend data-i18n="homeLang"></legend>
+          <legend data-i18n="homeLang">Language your child speaks at home</legend>
           <div class="seg" role="radiogroup" id="homeLangGroup"></div>
         </fieldset>
         <fieldset class="field">
-          <legend data-i18n="qLang"></legend>
+          <legend data-i18n="qLang">Language the question is in</legend>
           <div class="seg" role="radiogroup" id="qLangGroup"></div>
         </fieldset>
         <div class="actions">
-          <button class="btn btn-primary" type="submit" data-i18n="startPractice"></button>
-          <button class="btn btn-quiet" type="button" id="homeworkBtn" data-i18n="homework"></button>
-          <button class="btn btn-quiet" type="button" id="judgeBtn" data-i18n="judge"></button>
+          <button class="btn btn-primary" type="submit" data-i18n="startPractice">Start practice (5 questions)</button>
+          <button class="btn btn-quiet" type="button" id="homeworkBtn" data-i18n="homework">Use tonight's homework question</button>
+          <button class="btn btn-quiet" type="button" id="judgeBtn" data-i18n="judge">Grown-up challenge</button>
         </div>
       </form>
     </section>
 
     <!-- Homework -->
     <section class="screen" id="screenHomework" hidden aria-labelledby="hwHead">
-      <button class="link-back" type="button" data-go="setup" data-i18n="back"></button>
-      <h2 class="screen-title" id="hwHead" data-i18n="hwTitle"></h2>
-      <p class="muted" data-i18n="hwHelp"></p>
+      <button class="link-back" type="button" data-go="setup" data-i18n="back">Back</button>
+      <h2 class="screen-title" id="hwHead" data-i18n="hwTitle">Read tonight's question aloud</h2>
+      <p class="muted" data-i18n="hwHelp">Tap the button and read the question from the book. You can fix any word in the box before using it.</p>
       <div class="mic-wrap mic-wrap-small">
         <button class="mic" id="hwMic" type="button" aria-pressed="false">
           <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="6" width="20" height="34" rx="10" fill="#18264a"/><path d="M14 30a18 18 0 0 0 36 0" fill="none" stroke="#18264a" stroke-width="5" stroke-linecap="round"/><path d="M32 48v9M22 58h20" stroke="#18264a" stroke-width="5" stroke-linecap="round"/></svg>
-          <span class="mic-label" data-i18n="speak"></span>
+          <span class="mic-label" data-i18n="speak">Tap to talk</span>
         </button>
       </div>
-      <textarea id="hwText" rows="4" maxlength="600" data-i18n-ph="hwPlaceholder"></textarea>
+      <textarea id="hwText" rows="4" maxlength="600" placeholder="The question will appear here. You can also type it." data-i18n-ph="hwPlaceholder"></textarea>
       <p class="note" id="hwNote"></p>
       <p class="alert" id="hwAlert" role="alert" hidden></p>
-      <button class="btn btn-primary" type="button" id="hwUse" data-i18n="hwUse"></button>
+      <button class="btn btn-primary" type="button" id="hwUse" data-i18n="hwUse">Use this question</button>
     </section>
 
     <!-- Question -->
@@ -81,30 +88,31 @@
         <ol class="dots" id="dots" aria-label="Progress"></ol>
         <span class="tries" id="tries"></span>
       </div>
+      <p class="demo-banner" id="demoBanner" hidden></p>
       <p class="judge-intro" id="judgeIntro" hidden></p>
 
       <article class="page" id="page">
         <div class="page-emoji" id="qEmoji" aria-hidden="true"></div>
         <p class="page-text" id="qText"></p>
         <button class="btn-listen" type="button" id="listenBtn">
-          <span aria-hidden="true">🔊</span> <span data-i18n="listen"></span>
+          <span aria-hidden="true">🔊</span> <span data-i18n="listen">Listen again</span>
         </button>
       </article>
 
-      <p class="prompt" id="promptText"></p>
+      <p class="prompt" id="promptText">Tell me in your own words: what is the question asking?</p>
 
       <div class="mic-wrap">
         <button class="mic" id="mic" type="button" aria-pressed="false" aria-describedby="micHint">
           <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="6" width="20" height="34" rx="10" fill="#18264a"/><path d="M14 30a18 18 0 0 0 36 0" fill="none" stroke="#18264a" stroke-width="5" stroke-linecap="round"/><path d="M32 48v9M22 58h20" stroke="#18264a" stroke-width="5" stroke-linecap="round"/></svg>
         </button>
-        <p class="mic-hint" id="micHint"></p>
+        <p class="mic-hint" id="micHint">Tap, or hold and talk</p>
       </div>
 
       <p class="alert" id="alert" role="alert" hidden></p>
 
       <div class="conversation" aria-live="polite">
         <div class="bubble bubble-child" id="heardBubble" hidden>
-          <span class="bubble-label" data-i18n="iHeard"></span>
+          <span class="bubble-label" data-i18n="iHeard">I heard</span>
           <p id="heardText"></p>
         </div>
         <div class="bubble bubble-app" id="replyBubble" hidden>
@@ -114,54 +122,54 @@
       </div>
 
       <figure class="picture" id="picture" hidden>
-        <figcaption data-i18n="pictureTitle"></figcaption>
+        <figcaption data-i18n="pictureTitle">Look at the picture</figcaption>
         <div id="pictureRows"></div>
       </figure>
 
       <div class="done" id="doneBox" hidden>
         <p class="done-text" id="doneText"></p>
-        <button class="btn btn-primary" type="button" id="nextBtn"></button>
+        <button class="btn btn-primary" type="button" id="nextBtn">Next question</button>
       </div>
 
       <details class="demo" id="demo">
-        <summary data-i18n="demoToggle"></summary>
+        <summary data-i18n="demoToggle">No microphone? Try a sample answer</summary>
         <div class="demo-chips" id="demoChips"></div>
         <form class="demo-type" id="typeForm">
-          <label for="typeInput" data-i18n="typeLabel"></label>
+          <label for="typeInput" data-i18n="typeLabel">Or type what your child said</label>
           <div class="demo-type-row">
             <input id="typeInput" type="text" maxlength="300" autocomplete="off">
-            <button class="btn btn-small" type="submit" data-i18n="typeSend"></button>
+            <button class="btn btn-small" type="submit" data-i18n="typeSend">Check</button>
           </div>
         </form>
       </details>
 
-      <button class="link-skip" type="button" id="skipBtn" data-i18n="skip"></button>
+      <button class="link-skip" type="button" id="skipBtn" data-i18n="skip">Skip this question</button>
     </section>
 
     <!-- Report -->
     <section class="screen" id="screenReport" hidden aria-labelledby="reportHead">
-      <h2 class="screen-title" id="reportHead" data-i18n="reportTitle"></h2>
+      <h2 class="screen-title" id="reportHead" data-i18n="reportTitle">Today's report</h2>
       <p class="alert" id="reportAlert" role="alert" hidden></p>
       <div class="stats" id="stats"></div>
       <p class="report-text" id="reportText"></p>
       <div class="actions actions-row">
-        <button class="btn btn-quiet" type="button" id="reportListen" data-i18n="listenReport"></button>
-        <a class="btn btn-wa" id="reportWA" target="_blank" rel="noopener" data-i18n="shareWA"></a>
-        <button class="btn btn-quiet" type="button" id="reportCopy" data-i18n="copy"></button>
+        <button class="btn btn-quiet" type="button" id="reportListen" data-i18n="listenReport">Read it to me</button>
+        <a class="btn btn-wa" id="reportWA" target="_blank" rel="noopener" data-i18n="shareWA">Send on WhatsApp</a>
+        <button class="btn btn-quiet" type="button" id="reportCopy" data-i18n="copy">Copy report</button>
       </div>
       <section class="history" aria-labelledby="historyHead">
-        <h3 id="historyHead" data-i18n="progress"></h3>
+        <h3 id="historyHead" data-i18n="progress">Understood on the first try, last 7 sessions</h3>
         <div class="bars" id="bars"></div>
       </section>
       <div class="actions">
-        <button class="btn btn-primary" type="button" id="againBtn" data-i18n="again"></button>
-        <button class="btn btn-quiet" type="button" data-go="setup" data-i18n="changeSettings"></button>
+        <button class="btn btn-primary" type="button" id="againBtn" data-i18n="again">Practise again</button>
+        <button class="btn btn-quiet" type="button" data-go="setup" data-i18n="changeSettings">Change settings</button>
       </div>
     </section>
   </main>
 
   <footer class="footer">
-    <span id="privacyText"></span>
+    <span id="privacyText">No recordings saved. Runs with no API keys. Progress stays on this device.</span>
   </footer>
 
   <script src="/android-bridge.js"></script>

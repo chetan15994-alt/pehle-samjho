@@ -41,7 +41,16 @@
     noVoiceWarned: {},
     sarvamSttBroken: false,
     ttsBroken: false,
+    demoTimers: [],
   };
+
+  function clearDemoTimers() {
+    while (state.demoTimers.length) clearTimeout(state.demoTimers.pop());
+  }
+
+  function scheduleDemo(fn, ms) {
+    state.demoTimers.push(setTimeout(fn, ms));
+  }
 
   // ---------- Words on screen ----------
 
@@ -109,6 +118,7 @@
   const SCREENS = { setup: 'screenSetup', homework: 'screenHomework', question: 'screenQuestion', report: 'screenReport' };
 
   function show(name) {
+    clearDemoTimers();
     stopSpeaking();
     stopAllListening();
     for (const [key, id] of Object.entries(SCREENS)) $(id).hidden = key !== name;
@@ -450,6 +460,8 @@
     qt.textContent = questionText(q);
     qt.lang = state.settings.qLang;
     $('promptText').textContent = t('prompt');
+    $('demoBanner').hidden = state.mode !== 'demo';
+    $('demoBanner').textContent = t('demoBanner');
     $('judgeIntro').hidden = state.mode !== 'judge';
     $('judgeIntro').textContent = t('judgeIntro');
     $('tries').textContent = '';
@@ -464,6 +476,21 @@
     renderDots();
     renderSamples(q);
     speakQuestion();
+    if (state.mode === 'demo' && q.samples) {
+      const s = q.samples[state.settings.homeLang] || q.samples.en;
+      scheduleDemo(() => {
+        if (state.mode !== 'demo' || state.current !== q) return;
+        submitAnswer(s.wrong);
+        scheduleDemo(() => {
+          if (state.mode !== 'demo' || state.current !== q) return;
+          submitAnswer(s.right);
+          scheduleDemo(() => {
+            if (state.mode !== 'demo' || state.current !== q) return;
+            nextQuestion();
+          }, 2000);
+        }, 2200);
+      }, 1800);
+    }
   }
 
   function speakQuestion() {
@@ -489,7 +516,7 @@
       b.className = 'chip';
       b.textContent = label;
       b.title = text;
-      b.addEventListener('click', () => submitAnswer(text));
+      b.addEventListener('click', () => { clearDemoTimers(); if (state.mode === 'demo') state.mode = 'practice'; submitAnswer(text); });
       box.append(b);
     }
   }
@@ -796,6 +823,8 @@
       alertEl: $('alert'),
       hintEl: $('micHint'),
       onStart: () => {
+        clearDemoTimers();
+        if (state.mode === 'demo') state.mode = 'practice';
         $('heardText').textContent = '…';
         $('heardBubble').classList.add('live');
         $('heardBubble').hidden = false;
@@ -837,6 +866,20 @@
       showAlert($('setupAlert'), t('errorGeneric'));
     }
     if (inputMode() === 'none') $('demo').open = true;
+    const demoParam = new URLSearchParams(window.location.search).get('demo');
+    if (demoParam) {
+      const demoLang = LANG_CODES[demoParam] ? demoParam : 'hi';
+      state.settings.homeLang = demoLang;
+      state.settings.qLang = 'en';
+      if (!state.settings.name) state.settings.name = demoLang === 'kn' ? 'Ananya' : 'Kabir';
+      $('childName').value = state.settings.name;
+      applyI18n();
+      const qDemo = [state.byId.q1, state.byId.q4].filter(Boolean);
+      if (qDemo.length) {
+        startSession('demo', qDemo);
+        return;
+      }
+    }
     show('setup');
   }
 
