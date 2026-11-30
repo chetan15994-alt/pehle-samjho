@@ -73,7 +73,7 @@ function isParrot(utterance, questionTexts) {
     const inQ = u.filter((t) => qt.has(t)).length;
     const covered = new Set(u.filter((t) => qt.has(t))).size;
     // Nearly every word comes from the question AND nearly all of the question is there.
-    if (inQ / u.length >= 0.85 && covered / qt.size >= 0.88 && u.length >= 0.75 * qLen) return true;
+    if (inQ / u.length >= 0.75 && covered / qt.size >= 0.88 && u.length >= 0.75 * qLen) return true;
   }
   return false;
 }

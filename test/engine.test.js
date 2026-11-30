@@ -244,4 +244,6 @@ test('hostile or odd input never crashes the checker', () => {
     }
   }
   assert.equal(classifyCustom('Ravi has 5 apples but Sita has 3. How many apples do they have in all?', 'how many apples in all').verdict, 'understood');
+  assert.equal(classifyBuiltIn(BY_ID.q12, '17 minus 9, how many sheep are left').verdict, 'missed_trap');
+  assert.equal(classifyBuiltIn(BY_ID.q1, 'The question says Riya has 5 balloons Aman has 3 fewer balloons than Riya how many balloons does Aman have').verdict, 'parrot');
 });

@@ -511,6 +511,7 @@ const QUESTIONS = [
     entities: {},
     misreads: [
       { type: 'missed_trap', all: ['c:ranAway'], none: ['c:except|c:stay|c:not'], hint: 'trap', heardWindow: 2 },
+      { type: 'missed_trap', all: ['c:fewer'], none: ['c:except|c:stay|c:not'], hint: 'trap' },
       { type: 'missed_trap', all: ['c:add|c:total'], none: ['c:except|c:stay'], hint: 'trap' },
     ],
     understood: [

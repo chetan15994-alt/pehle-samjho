@@ -113,7 +113,7 @@ test/                engine and API tests: `npm test`
 npm test
 ```
 
-There are 23 tests. They check every sample answer in all three languages (misread, understood and parroting), romanised Hinglish as speech engines write it, answers that cross languages, the hint ladder, that no reply reveals an answer, the AI guardrail, the homework checker, bad input, oversized requests, path traversal, and that the app runs with no keys.
+There are 25 tests. They check every sample answer in all three languages (misread, understood and parroting), romanised Hinglish as speech engines write it, answers that cross languages, the hint ladder, that no reply reveals an answer, the AI guardrail, the homework checker, bad input, oversized requests, path traversal, and that the app runs with no keys.
 
 ## Honest limits
 

@@ -180,7 +180,8 @@
     if (!voice) {
       if (!state.noVoiceWarned[lang]) {
         state.noVoiceWarned[lang] = true;
-        showAlert($('alert'), t('noVoice') + ' (' + langLabel(lang) + ')');
+        const alertEl = !$('screenReport').hidden ? $('reportAlert') : !$('screenHomework').hidden ? $('hwAlert') : $('alert');
+        showAlert(alertEl, t('noVoice') + ' (' + langLabel(lang) + ')');
       }
       return;
     }
@@ -314,6 +315,12 @@
         return;
       }
       starting = false;
+      if (cancelled) {
+        if (session) session.stop();
+        session = null;
+        setListening(false);
+        return;
+      }
       if (opts.onStart) opts.onStart(mode);
       clearTimeout(autoStop);
       autoStop = setTimeout(finish, 25000);
@@ -361,12 +368,15 @@
       e.preventDefault();
       if (session) { finish(); return; }
       pressedAt = Date.now();
+      try { if (btn.setPointerCapture) btn.setPointerCapture(e.pointerId); } catch { /* ignore */ }
       begin();
     });
-    btn.addEventListener('pointerup', () => {
+    const endHold = () => {
       // Held down for a while = hold-to-talk, so letting go means "done".
       if (session && !starting && Date.now() - pressedAt > 700) finish();
-    });
+    };
+    btn.addEventListener('pointerup', endHold);
+    btn.addEventListener('pointercancel', endHold);
     btn.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' && e.key !== ' ') return;
       e.preventDefault();
@@ -438,7 +448,7 @@
     $('qEmoji').textContent = q.emoji || '📘';
     const qt = $('qText');
     qt.textContent = questionText(q);
-    qt.lang = q.custom ? state.settings.qLang : state.settings.qLang;
+    qt.lang = state.settings.qLang;
     $('promptText').textContent = t('prompt');
     $('judgeIntro').hidden = state.mode !== 'judge';
     $('judgeIntro').textContent = t('judgeIntro');
@@ -660,6 +670,7 @@
   }
 
   function renderReport(r) {
+    showAlert($('reportAlert'), '');
     const stats = $('stats');
     stats.textContent = '';
     const addStat = (num, label, good) => {
@@ -802,7 +813,10 @@
       alertEl: $('hwAlert'),
       hintEl: null,
       onInterim: (text) => { $('hwText').value = text; },
-      onResult: (text) => { if (text) $('hwText').value = text; },
+      onResult: (text) => {
+        if (text) $('hwText').value = text;
+        else showAlert($('hwAlert'), t('hwNoSpeech'));
+      },
     });
   }
 
