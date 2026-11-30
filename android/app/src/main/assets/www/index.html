@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pehle Samjho: understand first, then solve</title>
+  <meta name="description" content="A voice-first helper for children aged 6 to 10: say what a maths question is asking before solving it. English, Hindi and Kannada.">
+  <meta name="theme-color" content="#1F3A8A">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <button class="brand" id="brandBtn" type="button" aria-label="Pehle Samjho home">
+      <img src="/icon.svg" alt="" width="32" height="32">
+      <span class="brand-name">Pehle Samjho</span>
+    </button>
+    <button class="mode" id="modeBtn" type="button" aria-expanded="false" aria-controls="modeHelp">
+      <span id="modeVoice"></span>
+      <span id="modeCheck"></span>
+    </button>
+  </header>
+  <p class="mode-help" id="modeHelp" hidden></p>
+
+  <main id="main">
+    <!-- Setup -->
+    <section class="screen" id="screenSetup" aria-labelledby="setupHead">
+      <div class="hero">
+        <h1 class="hero-title" id="setupHead">
+          <span class="hero-line" lang="hi">पहले समझो</span>
+          <span class="hero-line hero-line-2" id="taglineText"></span>
+        </h1>
+        <p class="hero-intro" id="introText"></p>
+      </div>
+
+      <p class="alert" id="setupAlert" role="alert" hidden></p>
+      <form class="setup" id="setupForm" novalidate>
+        <h2 class="setup-title" data-i18n="setupTitle"></h2>
+        <label class="field">
+          <span data-i18n="childName"></span>
+          <input id="childName" name="childName" type="text" maxlength="30" autocomplete="off" data-i18n-ph="childNamePh">
+        </label>
+        <fieldset class="field">
+          <legend data-i18n="homeLang"></legend>
+          <div class="seg" role="radiogroup" id="homeLangGroup"></div>
+        </fieldset>
+        <fieldset class="field">
+          <legend data-i18n="qLang"></legend>
+          <div class="seg" role="radiogroup" id="qLangGroup"></div>
+        </fieldset>
+        <div class="actions">
+          <button class="btn btn-primary" type="submit" data-i18n="startPractice"></button>
+          <button class="btn btn-quiet" type="button" id="homeworkBtn" data-i18n="homework"></button>
+          <button class="btn btn-quiet" type="button" id="judgeBtn" data-i18n="judge"></button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Homework -->
+    <section class="screen" id="screenHomework" hidden aria-labelledby="hwHead">
+      <button class="link-back" type="button" data-go="setup" data-i18n="back"></button>
+      <h2 class="screen-title" id="hwHead" data-i18n="hwTitle"></h2>
+      <p class="muted" data-i18n="hwHelp"></p>
+      <div class="mic-wrap mic-wrap-small">
+        <button class="mic" id="hwMic" type="button" aria-pressed="false">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="6" width="20" height="34" rx="10" fill="#18264a"/><path d="M14 30a18 18 0 0 0 36 0" fill="none" stroke="#18264a" stroke-width="5" stroke-linecap="round"/><path d="M32 48v9M22 58h20" stroke="#18264a" stroke-width="5" stroke-linecap="round"/></svg>
+          <span class="mic-label" data-i18n="speak"></span>
+        </button>
+      </div>
+      <textarea id="hwText" rows="4" maxlength="600" data-i18n-ph="hwPlaceholder"></textarea>
+      <p class="note" id="hwNote"></p>
+      <p class="alert" id="hwAlert" role="alert" hidden></p>
+      <button class="btn btn-primary" type="button" id="hwUse" data-i18n="hwUse"></button>
+    </section>
+
+    <!-- Question -->
+    <section class="screen" id="screenQuestion" hidden aria-labelledby="qText">
+      <div class="q-top">
+        <ol class="dots" id="dots" aria-label="Progress"></ol>
+        <span class="tries" id="tries"></span>
+      </div>
+      <p class="judge-intro" id="judgeIntro" hidden></p>
+
+      <article class="page" id="page">
+        <div class="page-emoji" id="qEmoji" aria-hidden="true"></div>
+        <p class="page-text" id="qText"></p>
+        <button class="btn-listen" type="button" id="listenBtn">
+          <span aria-hidden="true">🔊</span> <span data-i18n="listen"></span>
+        </button>
+      </article>
+
+      <p class="prompt" id="promptText"></p>
+
+      <div class="mic-wrap">
+        <button class="mic" id="mic" type="button" aria-pressed="false" aria-describedby="micHint">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="6" width="20" height="34" rx="10" fill="#18264a"/><path d="M14 30a18 18 0 0 0 36 0" fill="none" stroke="#18264a" stroke-width="5" stroke-linecap="round"/><path d="M32 48v9M22 58h20" stroke="#18264a" stroke-width="5" stroke-linecap="round"/></svg>
+        </button>
+        <p class="mic-hint" id="micHint"></p>
+      </div>
+
+      <p class="alert" id="alert" role="alert" hidden></p>
+
+      <div class="conversation" aria-live="polite">
+        <div class="bubble bubble-child" id="heardBubble" hidden>
+          <span class="bubble-label" data-i18n="iHeard"></span>
+          <p id="heardText"></p>
+        </div>
+        <div class="bubble bubble-app" id="replyBubble" hidden>
+          <span class="bubble-icon" id="replyIcon" aria-hidden="true"></span>
+          <p id="replyText"></p>
+        </div>
+      </div>
+
+      <figure class="picture" id="picture" hidden>
+        <figcaption data-i18n="pictureTitle"></figcaption>
+        <div id="pictureRows"></div>
+      </figure>
+
+      <div class="done" id="doneBox" hidden>
+        <p class="done-text" id="doneText"></p>
+        <button class="btn btn-primary" type="button" id="nextBtn"></button>
+      </div>
+
+      <details class="demo" id="demo">
+        <summary data-i18n="demoToggle"></summary>
+        <div class="demo-chips" id="demoChips"></div>
+        <form class="demo-type" id="typeForm">
+          <label for="typeInput" data-i18n="typeLabel"></label>
+          <div class="demo-type-row">
+            <input id="typeInput" type="text" maxlength="300" autocomplete="off">
+            <button class="btn btn-small" type="submit" data-i18n="typeSend"></button>
+          </div>
+        </form>
+      </details>
+
+      <button class="link-skip" type="button" id="skipBtn" data-i18n="skip"></button>
+    </section>
+
+    <!-- Report -->
+    <section class="screen" id="screenReport" hidden aria-labelledby="reportHead">
+      <h2 class="screen-title" id="reportHead" data-i18n="reportTitle"></h2>
+      <p class="alert" id="reportAlert" role="alert" hidden></p>
+      <div class="stats" id="stats"></div>
+      <p class="report-text" id="reportText"></p>
+      <div class="actions actions-row">
+        <button class="btn btn-quiet" type="button" id="reportListen" data-i18n="listenReport"></button>
+        <a class="btn btn-wa" id="reportWA" target="_blank" rel="noopener" data-i18n="shareWA"></a>
+        <button class="btn btn-quiet" type="button" id="reportCopy" data-i18n="copy"></button>
+      </div>
+      <section class="history" aria-labelledby="historyHead">
+        <h3 id="historyHead" data-i18n="progress"></h3>
+        <div class="bars" id="bars"></div>
+      </section>
+      <div class="actions">
+        <button class="btn btn-primary" type="button" id="againBtn" data-i18n="again"></button>
+        <button class="btn btn-quiet" type="button" data-go="setup" data-i18n="changeSettings"></button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span id="privacyText"></span>
+  </footer>
+
+  <script src="/android-bridge.js"></script>
+  <script src="/i18n.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -2,3 +2,8 @@
 node_modules/
 .DS_Store
 *.log
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+*.apk
