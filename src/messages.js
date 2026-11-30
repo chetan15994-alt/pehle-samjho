@@ -50,6 +50,11 @@ const MSG = {
     'अच्छी कोशिश! सवाल का आख़िरी हिस्सा फिर से सुनो। वह हमें क्या ढूँढने को कह रहा है?',
     'ಒಳ್ಳೆಯ ಪ್ರಯತ್ನ! ಪ್ರಶ್ನೆಯ ಕೊನೆಯ ಭಾಗವನ್ನು ಮತ್ತೆ ಕೇಳು. ಅದು ಏನನ್ನು ಕಂಡುಹಿಡಿಯಲು ಹೇಳುತ್ತಿದೆ?'
   ),
+  genericTarget: L(
+    "We already know about '{heard}'. Listen to the end: who or what is the question asking about?",
+    "'{heard}' के बारे में तो सवाल में बताया है। आख़िर में सवाल किसके बारे में पूछ रहा है?",
+    "'{heard}' ಬಗ್ಗೆ ಪ್ರಶ್ನೆಯಲ್ಲೇ ಹೇಳಿದ್ದಾರೆ. ಕೊನೆಯಲ್ಲಿ ಪ್ರಶ್ನೆ ಯಾರ ಬಗ್ಗೆ ಕೇಳುತ್ತಿದೆ?"
+  ),
   genericTip: L(
     'Good, {name}! Keep an eye on the word "{trapWord}". Now solve it!',
     'बहुत अच्छे, {name}! "{trapWord}" शब्द पर ध्यान रखना। अब हल करो!',

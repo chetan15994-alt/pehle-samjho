@@ -157,6 +157,20 @@ test('homework mode without AI: finds trap words inside any question', () => {
   assert.equal(classifyCustom(hwHi, 'हर डिब्बे में 6 पेन, कुल कितने पेन').verdict, 'understood');
 });
 
+test('homework mode without AI: catches wrong person or wrong target', () => {
+  const hwEn = 'Priya has 12 stickers. Rohan has 5 fewer stickers than Priya. How many stickers does Rohan have?';
+  assert.equal(classifyCustom(hwEn, 'How many stickers does Priya have').verdict, 'wrong_target');
+  const hwHi = 'मोहन के पास 5 आम हैं। सोहन के पास मोहन से 2 ज़्यादा आम हैं। सोहन के पास कितने आम हैं?';
+  assert.equal(classifyCustom(hwHi, 'मोहन ने कितने आम खाए').verdict, 'wrong_target');
+  assert.equal(classifyCustom(hwHi, 'सोहन के पास कितने आम हैं').verdict, 'understood');
+  const hwEn2 = 'Asha has 8 pens. Vikram has 3 more pens than Asha. How many pens does Vikram have?';
+  assert.equal(classifyCustom(hwEn2, 'How many pens does Asha have').verdict, 'wrong_target');
+  const hwKn = 'ರವಿ ಬಳಿ 6 ಪುಸ್ತಕಗಳಿವೆ. ಅನು ಬಳಿ ರವಿಗಿಂತ 2 ಕಡಿಮೆ ಇವೆ. ಅನು ಬಳಿ ಎಷ್ಟು ಪುಸ್ತಕಗಳಿವೆ?';
+  assert.equal(classifyCustom(hwKn, 'ರವಿ ಬಳಿ ಎಷ್ಟು ಪುಸ್ತಕಗಳಿವೆ').verdict, 'wrong_target');
+  const out = respond(classifyCustom(hwHi, 'मोहन ने कितने आम खाए'), { question: null, lang: 'hi', attempt: 1 });
+  assert.match(out.reply, /मोहन/);
+});
+
 test('parent report in three languages', () => {
   const results = [
     { id: 'q1', trap: 'fewer', understood: true, attempts: 1, firstTry: true },

@@ -26,8 +26,9 @@ test('home page and assets load with no keys set', async () => {
   assert.equal(res.status, 200);
   const html = await res.text();
   assert.match(html, /Pehle Samjho/);
+  assert.match(html, /own words/);
   assert.match(res.headers.get('content-security-policy'), /default-src 'self'/);
-  for (const asset of ['/app.js', '/i18n.js', '/styles.css', '/icon.svg', '/manifest.webmanifest']) {
+  for (const asset of ['/app.js', '/i18n.js', '/styles.css', '/icon.svg', '/og.png', '/manifest.webmanifest']) {
     const r = await fetch(base + asset);
     assert.equal(r.status, 200, asset);
   }
@@ -39,6 +40,13 @@ test('config reports keyless mode', async () => {
   assert.equal(cfg.tts, 'browser');
   assert.equal(cfg.checker, 'built-in');
   assert.equal(cfg.llm, null);
+});
+
+test('selftest endpoint verifies all 108 built-in samples', async () => {
+  const s = await (await fetch(base + '/api/selftest')).json();
+  assert.equal(s.ok, true);
+  assert.equal(s.passed, 108);
+  assert.equal(s.total, 108);
 });
 
 test('questions endpoint hides answers', async () => {

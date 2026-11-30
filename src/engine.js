@@ -137,12 +137,20 @@ const GENERIC_TRAPS = [
 const STOP = new Set([
   'how', 'many', 'much', 'does', 'do', 'did', 'have', 'has', 'had', 'are', 'is', 'was', 'were', 'the', 'a', 'an',
   'there', 'in', 'of', 'to', 'than', 'with', 'and', 'what', 'will', 'be', 'all', 'his', 'her', 'their', 'its',
+  'he', 'she', 'him', 'they', 'them', 'but', 'some', 'from', 'into', 'away', 'get', 'got', 'took', 'take', 'ate',
   'now', 'left', 'find', 'total', 'each', 'more', 'fewer', 'less', 'then', 'so', 'if', 'on', 'at', 'for', 'by',
   'ke', 'paas', 'pass', 'hai', 'hain', 'mein', 'me', 'se', 'ko', 'ka', 'ki', 'kya', 'aur', 'tha', 'the', 'thi',
-  'ab', 'kitne', 'kitni', 'kitna', 'kul',
+  'ab', 'kitne', 'kitni', 'kitna', 'kul', 'ne', 'usne', 'vah', 'woh', 'apne', 'apni', 'liya', 'liye', 'khaye',
   'के', 'पास', 'है', 'हैं', 'में', 'से', 'को', 'का', 'की', 'क्या', 'और', 'था', 'थे', 'थी', 'थीं', 'अब', 'कितने', 'कितनी', 'कितना', 'कुल', 'एक',
+  'ने', 'उसने', 'वह', 'अपने', 'अपनी', 'लिए', 'लिया', 'खाए', 'गए', 'गई',
   'ಬಳಿ', 'ಎಷ್ಟು', 'ಇವೆ', 'ಇದೆ', 'ಮತ್ತು', 'ಈಗ', 'ಒಟ್ಟು', 'ಒಂದು',
+  'ಅವಳು', 'ಅವನು', 'ತನ್ನ', 'ಅವರಲ್ಲಿ', 'ಅವರಿಗೆ', 'ಇದರಲ್ಲಿ',
 ]);
+
+const MODIFIER_CONCEPTS = [
+  'howMany', 'fewer', 'more', 'total', 'all', 'add', 'each', 'one',
+  'left', 'now', 'give', 'not', 'twice', 'twoMore', 'except', 'exceptStrict', 'difference',
+];
 
 function lastAskSentence(text) {
   const parts = String(text).split(/[?？।.!\n]+/).map((s) => s.trim()).filter(Boolean);
@@ -195,7 +203,23 @@ function classifyCustom(questionText, utteranceRaw) {
     }
   }
 
+  const askSentence = lastAskSentence(questionText);
+  const askPadded = pad(askSentence);
+  const asksTotal = !!(findConcept(askPadded, 'total') || findConcept(askPadded, 'all') || findConcept(askPadded, 'each'));
   const focus = focusWords(questionText);
+  if (!asksTotal && focus.length) {
+    const setupTokens = tokens(questionText).filter((w) => {
+      if (STOP.has(w) || /^\d+$/.test(w) || w.length < 2) return false;
+      const wp = pad(w);
+      return !MODIFIER_CONCEPTS.some((c) => findConcept(wp, c));
+    });
+    const otherEntities = setupTokens.filter((w) => !focus.some((fw) => stemHit(pad(w), fw)));
+    const otherHit = otherEntities.find((w) => stemHit(padded, w));
+    if (otherHit && !focus.every((w) => stemHit(padded, w))) {
+      return { verdict: 'wrong_target', heard: otherHit, trapWord: found ? found.trapWord : '' };
+    }
+  }
+
   const focusHit = focus.some((w) => stemHit(padded, w));
   const asks = !!(findConcept(padded, 'howMany') || (found && findConcept(padded, found.rule.inQuestion)));
   if ((focusHit && asks) || (focusHit && focus.length <= 1)) {
@@ -256,6 +280,8 @@ function respond(result, ctx) {
     hint = fill(h, { heard: result.heard || '' });
   } else if (result.verdict === 'missed_trap') {
     hint = say('genericTrap', lang, { heard: result.heard, trapWord: result.trapWord });
+  } else if (result.verdict === 'wrong_target' && result.heard) {
+    hint = say('genericTarget', lang, { heard: result.heard });
   } else {
     hint = say('genericWhat', lang);
   }

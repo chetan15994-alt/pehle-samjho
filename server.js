@@ -8,7 +8,7 @@ const path = require('path');
 
 const { QUESTIONS, BY_ID, publicQuestion } = require('./src/questions');
 const { classifyBuiltIn, classifyCustom, respond } = require('./src/engine');
-const { buildReport, pickLang, say } = require('./src/messages');
+const { buildReport, pickLang, say, LANGS } = require('./src/messages');
 const providers = require('./src/providers');
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -150,6 +150,29 @@ async function route(req, res) {
   const p = url.pathname;
 
   if (p === '/api/health') return send(res, 200, { ok: true, version: VERSION });
+  if (p === '/api/selftest' && req.method === 'GET') {
+    const start = Date.now();
+    let passed = 0;
+    let total = 0;
+    for (const q of QUESTIONS) {
+      for (const l of LANGS) {
+        total += 3;
+        const wrong = classifyBuiltIn(q, q.samples[l].wrong).verdict;
+        if (wrong === 'missed_trap' || wrong === 'wrong_target') passed += 1;
+        if (classifyBuiltIn(q, q.samples[l].right).verdict === 'understood') passed += 1;
+        if (classifyBuiltIn(q, q.text[l]).verdict === 'parrot') passed += 1;
+      }
+    }
+    return send(res, 200, {
+      ok: passed === total,
+      questions: QUESTIONS.length,
+      languages: LANGS,
+      samples: `${passed}/${total}`,
+      passed,
+      total,
+      durationMs: Date.now() - start,
+    });
+  }
   if (p === '/api/config' && req.method === 'GET') return send(res, 200, { ...providers.config(), version: VERSION });
   if (p === '/api/questions' && req.method === 'GET') return send(res, 200, { questions: QUESTIONS.map(publicQuestion) });
   if (p === '/api/check' && req.method === 'POST') return handleCheck(req, res);
