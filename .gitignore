@@ -8,3 +8,4 @@ android/build/
 android/local.properties
 *.apk
 *.mp4
+dist-pages/

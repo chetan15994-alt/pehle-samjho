@@ -9,3 +9,4 @@ android
 scripts
 *.apk
 *.mp4
+dist-pages

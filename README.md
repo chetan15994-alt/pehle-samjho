@@ -12,6 +12,9 @@
 
 ## For evaluators (60-second check)
 
+* **Live link (no login, HTTPS voice works in Chrome/Edge):** [https://chetan15994-alt.github.io/pehle-samjho/](https://chetan15994-alt.github.io/pehle-samjho/) · [Auto-demo (`/?demo=1`)](https://chetan15994-alt.github.io/pehle-samjho/?demo=1)
+* **Demo video:** [https://youtu.be/iP4VRpnRO_4](https://youtu.be/iP4VRpnRO_4)
+
 1. **Start with one command (zero `.env`, zero API keys needed):**
    ```bash
    docker compose up --build
