@@ -5,7 +5,7 @@
   const T = window.PS_I18N;
   const $ = (id) => document.getElementById(id);
   const LANG_CODES = { en: 'en-IN', hi: 'hi-IN', kn: 'kn-IN' };
-  const LANG_ORDER_HOME = ['hi', 'kn', 'en'];
+  const LANG_ORDER_HOME = ['en', 'hi', 'kn'];
   const LANG_ORDER_Q = ['en', 'hi', 'kn'];
   const SESSION_SIZE = 5;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -27,7 +27,7 @@
     byId: {},
     settings: {
       name: typeof savedSettings.name === 'string' ? savedSettings.name : '',
-      homeLang: LANG_CODES[savedSettings.homeLang] ? savedSettings.homeLang : 'hi',
+      homeLang: LANG_CODES[savedSettings.homeLang] ? savedSettings.homeLang : 'en',
       qLang: LANG_CODES[savedSettings.qLang] ? savedSettings.qLang : 'en',
     },
     mode: 'practice',
@@ -70,9 +70,46 @@
     $('privacyText').textContent = t('modePrivacy') + '. ' + t('modeHelp');
     $('micHint').textContent = t('speakHold');
     $('mic').setAttribute('aria-label', t('speak'));
+    document.querySelectorAll('#topLang button[data-lang]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.lang === state.settings.homeLang));
+    });
     buildLangGroup('homeLangGroup', 'homeLang', LANG_ORDER_HOME);
     buildLangGroup('qLangGroup', 'qLang', LANG_ORDER_Q);
     renderMode();
+  }
+
+  async function setHomeLang(code) {
+    if (!LANG_CODES[code] || state.settings.homeLang === code) return;
+    state.settings.homeLang = code;
+    saveSettings();
+    applyI18n();
+    if (!$('screenQuestion').hidden && state.current) {
+      const q = state.current;
+      $('promptText').textContent = t('prompt');
+      $('demoBanner').textContent = t('demoBanner');
+      $('judgeIntro').textContent = t('judgeIntro');
+      if (state.failedTries > 0) $('tries').textContent = t('tries', { n: state.failedTries + 1 });
+      renderSamples(q);
+      if (!$('picture').hidden) renderPicture(q);
+      if (!$('doneBox').hidden) {
+        const last = state.index >= state.queue.length - 1;
+        $('nextBtn').textContent = last ? t('finish') : t('next');
+        if (!$('doneText').hidden) {
+          $('doneText').textContent = state.mode === 'judge' ? t('judgeOutro') : t('writeAnswer');
+        }
+      }
+    } else if (!$('screenReport').hidden && state.results.length) {
+      try {
+        const res = await fetch('/api/report', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: state.settings.name, lang: state.settings.homeLang, results: state.results.filter(Boolean) }),
+        });
+        if (res.ok) {
+          state.report = await res.json();
+          renderReport(state.report, true);
+        }
+      } catch { /* ignore */ }
+    }
   }
 
   function langLabel(code) {
@@ -90,9 +127,12 @@
       input.value = code;
       input.checked = state.settings[settingKey] === code;
       input.addEventListener('change', () => {
-        state.settings[settingKey] = code;
-        saveSettings();
-        if (settingKey === 'homeLang') applyI18n();
+        if (settingKey === 'homeLang') {
+          setHomeLang(code);
+        } else {
+          state.settings[settingKey] = code;
+          saveSettings();
+        }
       });
       const span = document.createElement('span');
       span.textContent = langLabel(code);
@@ -341,6 +381,7 @@
       if (cancelled) return;
       if (result.error === 'not-allowed' || result.error === 'service-not-allowed') {
         showAlert(opts.alertEl, t('micDenied'));
+        if (opts.onUnsupported) opts.onUnsupported();
         return;
       }
       if (result.error === 'audio-capture') {
@@ -696,7 +737,7 @@
     renderReport(report);
   }
 
-  function renderReport(r) {
+  function renderReport(r, silent) {
     showAlert($('reportAlert'), '');
     const stats = $('stats');
     stats.textContent = '';
@@ -723,7 +764,7 @@
     }
     $('reportCopy').textContent = t('copy');
     renderBars();
-    if (r.text) speakSequence([[r.text, state.settings.homeLang]]);
+    if (!silent && r.text) speakSequence([[r.text, state.settings.homeLang]]);
   }
 
   function renderBars() {
@@ -796,6 +837,9 @@
       if (state.byId.q12) startSession('judge', [state.byId.q12]);
     });
     $('brandBtn').addEventListener('click', () => show('setup'));
+    document.querySelectorAll('#topLang button[data-lang]').forEach((btn) => {
+      btn.addEventListener('click', () => setHomeLang(btn.dataset.lang));
+    });
     document.querySelectorAll('[data-go]').forEach((el) => el.addEventListener('click', () => show(el.dataset.go)));
     $('modeBtn').addEventListener('click', () => {
       const help = $('modeHelp');
@@ -868,7 +912,7 @@
     if (inputMode() === 'none') $('demo').open = true;
     const demoParam = new URLSearchParams(window.location.search).get('demo');
     if (demoParam) {
-      const demoLang = LANG_CODES[demoParam] ? demoParam : 'hi';
+      const demoLang = LANG_CODES[demoParam] ? demoParam : 'en';
       state.settings.homeLang = demoLang;
       state.settings.qLang = 'en';
       if (!state.settings.name) state.settings.name = demoLang === 'kn' ? 'Ananya' : 'Kabir';

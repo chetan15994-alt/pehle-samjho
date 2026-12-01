@@ -54,13 +54,28 @@ button { cursor: pointer; }
 /* ---------- Top bar ---------- */
 
 .topbar {
-  display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem .75rem;
   max-width: 600px; margin: 0 auto; padding: .9rem 1.1rem .4rem;
 }
 .brand {
   display: flex; align-items: center; gap: .5rem;
   background: none; border: 0; padding: 0; font-weight: 800; font-size: 1.05rem; color: var(--navy);
   white-space: nowrap; flex-shrink: 0;
+}
+.topbar-right {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .45rem;
+}
+.top-lang {
+  display: inline-flex; align-items: center; gap: 2px;
+  padding: 2px; border: 1.5px solid var(--rule); border-radius: 999px; background: var(--white);
+}
+.top-lang button {
+  border: 0; background: transparent; border-radius: 999px;
+  padding: .2rem .58rem; font-size: .78rem; font-weight: 800; color: var(--ink-2);
+  min-height: 30px; line-height: 1; white-space: nowrap;
+}
+.top-lang button[aria-pressed="true"] {
+  background: var(--navy); color: var(--white);
 }
 .mode {
   display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .3rem;

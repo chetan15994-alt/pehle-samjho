@@ -21,10 +21,17 @@
       <img src="/icon.svg" alt="" width="32" height="32">
       <span class="brand-name">Pehle Samjho</span>
     </button>
-    <button class="mode" id="modeBtn" type="button" aria-expanded="false" aria-controls="modeHelp">
-      <span id="modeVoice">Voice: this browser</span>
-      <span id="modeCheck">Checker: built-in rules</span>
-    </button>
+    <div class="topbar-right">
+      <div class="top-lang" id="topLang" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="hi" aria-pressed="false">हिंदी</button>
+        <button type="button" data-lang="kn" aria-pressed="false">ಕನ್ನಡ</button>
+      </div>
+      <button class="mode" id="modeBtn" type="button" aria-expanded="false" aria-controls="modeHelp">
+        <span id="modeVoice">Voice: this browser</span>
+        <span id="modeCheck">Checker: built-in rules</span>
+      </button>
+    </div>
   </header>
   <p class="mode-help" id="modeHelp" hidden>Runs with no API keys. Add a Sarvam key for better Indian-language voice, or an AI key for homework questions. Progress stays on this device.</p>
 
